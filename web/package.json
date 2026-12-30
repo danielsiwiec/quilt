@@ -1,0 +1,38 @@
+{
+  "name": "quilt-web",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "playwright test",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node build-pwa.mjs",
+    "format": "prettier --write src tests *.ts *.mjs sw.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.2",
+    "@fontsource-variable/public-sans": "^6.0.1",
+    "epubjs": "^0.3.93",
+    "idb": "^8.0.4",
+    "lucide-react": "^1.96.0",
+    "papaparse": "^5.7.2",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "private": true,
+  "overrides": {
+    "@xmldom/xmldom": "^0.9.10"
+  }
+}

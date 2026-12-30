@@ -1,0 +1,33 @@
+# Optional reader gateways. Run from the repository root with -f compose.yaml -f ops/gateways/compose.override.yaml.
+# Both reader routes belong to Quilt and require no companion media server.
+services:
+  reader:
+    environment:
+      KAVITA_DEVICE_ADDR: ":8081"
+      KAVITA_DEVICE_ORIGIN: ${KAVITA_DEVICE_ORIGIN:?Set the HTTPS reader gateway origin}
+
+  quilt-gateway:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./ops/gateways/funnel.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - 127.0.0.1:45002:80
+    healthcheck: &proxy-health
+      test: ["CMD", "nginx", "-t", "-q"]
+      interval: 30s
+      timeout: 4s
+      start_period: 3s
+      retries: 3
+
+  quilt-lan:
+    image: nginx:alpine
+    restart: unless-stopped
+    environment:
+      QUILT_WEB_ORIGIN: ${QUILT_WEB_ORIGIN:?Set the private HTTPS Quilt origin}
+      NGINX_ENVSUBST_FILTER: '^QUILT_WEB_ORIGIN'
+    volumes:
+      - ./ops/gateways/lan.conf:/etc/nginx/templates/default.conf.template:ro
+    ports:
+      - "${QUILT_LAN_BIND:-127.0.0.1}:45000:80"
+    healthcheck: *proxy-health

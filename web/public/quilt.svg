@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Quilt</title>
+  <!-- Curved page edges leave a narrow gutter and a seam between the patches. -->
+  <path fill="#c35a3b" d="M3 14Q3 10 8 9Q32 4 60 16Q62 17 62 20V59Q32 45 3 52Z"/>
+  <path fill="#f3c265" d="M125 14Q125 10 120 9Q96 4 68 16Q66 17 66 20V59Q96 45 125 52Z"/>
+  <path fill="#759582" d="M3 56Q32 49 62 63V111Q39 100 9 105Q3 106 3 100Z"/>
+  <path fill="#ee9568" d="M125 56Q96 49 66 63V111Q89 100 119 105Q125 106 125 100Z"/>
+  <path fill="#90ad99" d="M3 56Q32 49 62 63V111Z"/>
+  <path fill="#f5ad82" d="M125 56Q96 49 66 63V111Z"/>
+  <g transform="translate(31 30) rotate(7) scale(.92)" fill="#fff4d9">
+    <ellipse cy="-8" rx="4.5" ry="9.5"/>
+    <ellipse transform="rotate(45)" cy="-8" rx="4.5" ry="9.5"/>
+    <ellipse transform="rotate(90)" cy="-8" rx="4.5" ry="9.5"/>
+    <ellipse transform="rotate(135)" cy="-8" rx="4.5" ry="9.5"/>
+    <ellipse transform="rotate(180)" cy="-8" rx="4.5" ry="9.5"/>
+    <ellipse transform="rotate(225)" cy="-8" rx="4.5" ry="9.5"/>
+    <ellipse transform="rotate(270)" cy="-8" rx="4.5" ry="9.5"/>
+    <ellipse transform="rotate(315)" cy="-8" rx="4.5" ry="9.5"/>
+    <circle r="5" fill="#f3c265"/>
+  </g>
+  <path fill="none" stroke="#ad6628" stroke-width="4.5" stroke-linecap="round" opacity=".69"
+    d="M80 30Q94 24 111 25M80 41Q90 37 101 36"/>
+  <path fill="none" stroke="#fff5dc" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4 5"
+    d="M9 60Q32 55 56 66M72 66Q96 55 119 60"/>
+  <path fill="#aa4329" d="M88 84Q97 80 106 80V122L97 115L88 123Z"/>
+</svg>

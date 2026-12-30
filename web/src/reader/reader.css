@@ -1,0 +1,492 @@
+html:has(.kr[open]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+dialog.kr {
+    --kr-accent: #ffae85;
+    --kr-ink: #f3efe9;
+    --kr-surface: #1b1a19;
+    --kr-safe-top: max(6px, env(safe-area-inset-top));
+    --kr-safe-end: max(6px, env(safe-area-inset-bottom));
+    color-scheme: dark;
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    color: var(--kr-ink);
+    background: #0b0b0b;
+    font:
+        500 14px/1.45 'Public Sans Variable',
+        system-ui,
+        sans-serif;
+    text-align: start;
+}
+.kr[open] {
+    display: flex;
+    flex-direction: column;
+}
+.kr::backdrop {
+    background: black;
+}
+.kr *,
+.kr *::before,
+.kr *::after {
+    box-sizing: border-box;
+}
+.kr :is(button, input, textarea) {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    letter-spacing: normal;
+}
+.kr button {
+    appearance: none;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px;
+    gap: 8px;
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.kr button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+.kr button svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.7;
+}
+.kr button:focus-visible {
+    outline: 2px solid var(--kr-accent);
+}
+.kr button[aria-pressed='true'],
+.kr button[aria-current='true'] {
+    color: var(--kr-accent);
+}
+@media (hover: hover) {
+    .kr button:hover:not(:disabled) {
+        background-color: #ffffff12;
+    }
+}
+.kr-top,
+.kr-foot,
+.kr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+.kr-top,
+.kr-foot {
+    flex-shrink: 0;
+    padding: 6px max(env(safe-area-inset-right), 12px) 6px max(env(safe-area-inset-left), 12px);
+    background: var(--kr-surface);
+}
+.kr-top {
+    padding-top: var(--kr-safe-top);
+}
+.kr-title {
+    flex: 1;
+    margin: 0 10px;
+    min-width: 0;
+}
+.kr-title span {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    color: var(--kr-accent);
+    font-size: 11px;
+    font-weight: 600;
+}
+.kr-top strong {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 15px;
+    font-weight: 550;
+}
+.kr-foot {
+    justify-content: center;
+    padding-bottom: var(--kr-safe-end);
+    font-variant-numeric: tabular-nums;
+}
+.kr-foot input {
+    width: min(65vw, 720px);
+    flex: 0 1 auto;
+    height: 36px;
+    accent-color: var(--kr-accent);
+    cursor: pointer;
+    touch-action: none;
+}
+.kr-foot .kr-counter {
+    flex-direction: column;
+    gap: 0;
+    padding-block: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.kr-counter small {
+    font-size: 11px;
+    color: #c5c0b9;
+}
+.kr-stage {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+}
+dialog.kr-night {
+    --kr-surface: #1c1c1e;
+    --kr-ink: var(--kr-text);
+    background: var(--kr-bg);
+}
+.kr-epub .kr-stage {
+    display: grid;
+    place-items: center;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    padding: 14px max(0px, env(safe-area-inset-right)) 14px max(0px, env(safe-area-inset-left));
+    color: var(--kr-text);
+    background: var(--kr-bg);
+}
+.kr-immersive.kr-epub .kr-stage {
+    padding-block: max(env(safe-area-inset-top), 20px) max(env(safe-area-inset-bottom), 20px);
+}
+.kr-book {
+    width: min(100%, 820px);
+    height: 100%;
+    overflow: hidden;
+}
+.kr-book[aria-busy='true'] iframe {
+    pointer-events: none;
+}
+.kr-book iframe {
+    background: var(--kr-bg);
+    color-scheme: light;
+    touch-action: pan-y;
+}
+.kr-night .kr-book iframe {
+    color-scheme: dark;
+}
+.kr .kr-exit {
+    position: absolute;
+    top: var(--kr-safe-top);
+    right: max(env(safe-area-inset-right), 6px);
+    border-radius: 50%;
+    color: white;
+    background: #12121299;
+    opacity: 0.48;
+}
+.kr .kr-exit:hover {
+    opacity: 1;
+    background: #121212db !important;
+}
+.kr-scroll,
+.kr-status {
+    position: absolute;
+    inset: 0;
+}
+.kr-scroll {
+    overflow: auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+    touch-action: pan-x pan-y;
+    outline: 0;
+}
+.kr-pages {
+    position: relative;
+    margin: 0 auto;
+}
+.kr-sheet,
+.kr-sheet-content {
+    position: absolute;
+    inset: 0;
+}
+.kr-sheet {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #252422;
+}
+.kr-sheet-content:empty::before,
+.kr-spin {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 24px;
+    border: 2px solid #ffffff42;
+    border-top-color: var(--kr-accent);
+    border-radius: 50%;
+    animation: kr-spin 0.8s linear infinite;
+}
+.kr-sheet-content:empty::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+}
+@keyframes kr-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+.kr-sheet :is(img, canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+.kr .kr-retry {
+    position: relative;
+    z-index: 1;
+    background: var(--kr-surface);
+}
+/* Geometry variables produced by the PDF.js TextLayer. Text stays transparent
+   over the canvas but can be copied, highlighted or attached to a note. */
+.kr-text {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    font-size: initial;
+    line-height: 1;
+    text-align: initial;
+    letter-spacing: normal;
+    word-spacing: normal;
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+    transform-origin: 0 0;
+    --min-font-size: 1;
+    --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+}
+.kr-text :is(span, br) {
+    color: transparent;
+    position: absolute;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0 0;
+    user-select: text;
+    -webkit-user-select: text;
+    font-size: calc(var(--text-scale-factor) * var(--font-height, 0));
+    transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1))
+        scale(calc(1 / var(--min-font-size)));
+}
+.kr-text .markedContent {
+    display: contents;
+}
+.kr-text ::highlight(kavita-pdf) {
+    color: transparent;
+    background: #62d2a866;
+}
+.kr-text ::selection {
+    color: transparent;
+    background: #25afa959;
+}
+.kr-status {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 20px;
+    background: var(--kr-surface);
+    color: var(--kr-ink);
+}
+.kr-status button {
+    color: var(--kr-accent);
+}
+.kr-selection,
+.kr-panel {
+    position: absolute;
+    z-index: 2;
+    padding: 6px;
+    border-radius: 16px;
+    background: #22211f;
+    box-shadow: 0 12px 42px #0005;
+    border: 1px solid #ffffff1f;
+}
+.kr-selection {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    bottom: calc(var(--kr-safe-end) + 70px);
+    left: 50%;
+    transform: translateX(-50%);
+}
+.kr-selection svg {
+    color: var(--kr-accent);
+}
+.kr-scrim {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: #080d0d44;
+}
+.kr-panel {
+    top: calc(var(--kr-safe-top) + 52px);
+    right: max(10px, env(safe-area-inset-right));
+    width: min(360px, 100% - 20px);
+    max-height: calc(100% - var(--kr-safe-top) - var(--kr-safe-end) - 72px);
+    display: flex;
+    flex-direction: column;
+    padding: 12px 18px 20px;
+    gap: 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.kr-row {
+    flex-shrink: 0;
+}
+.kr-panel strong {
+    font-size: 16px;
+}
+.kr-panel input,
+.kr-panel textarea {
+    flex: auto;
+    flex-shrink: 0;
+    max-width: 100%;
+    background: #171615;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 16px;
+}
+.kr-panel input {
+    width: 70px;
+}
+.kr-panel input[type='search'] {
+    width: 80%;
+    flex-shrink: 1;
+}
+.kr-panel mark {
+    background: var(--kr-accent);
+    color: #211710;
+}
+.kr-panel textarea {
+    resize: vertical;
+}
+.kr-panel .kr-action {
+    background: var(--kr-accent);
+    color: #321709;
+    font-weight: 650;
+    padding-inline: 16px;
+}
+.kr-panel .kr-action:hover:not(:disabled) {
+    background: #ffccaf;
+}
+.kr-themes button,
+.kr-themes button:hover:not(:disabled) {
+    flex: 1;
+    padding-block: 15px;
+    text-transform: capitalize;
+    color: var(--kr-text);
+    background: var(--kr-bg);
+}
+.kr-themes button[aria-pressed='true'] {
+    outline: 2px solid var(--kr-accent);
+    outline-offset: 2px;
+    color: var(--kr-text);
+}
+.kr-panel .segmented {
+    background: #141413;
+    display: flex;
+    padding: 4px;
+    border-radius: 11px;
+    flex: none;
+    gap: 3px;
+}
+.kr-panel .segmented button {
+    flex: 1;
+    color: #cecac4;
+    font-size: 13px;
+    padding: 7px 4px;
+    min-height: 40px;
+    white-space: nowrap;
+}
+.kr-panel .segmented button[aria-pressed='true'] {
+    background: #413d39;
+    color: #ffefe2;
+}
+.kr-panel > .segmented + small,
+.kr-themes + small {
+    margin-top: 8px;
+}
+.kr-scale {
+    background: #1a1917;
+    border-radius: 12px;
+}
+.kr-panel :is(.kr-note, .kr-chapter) {
+    text-align: left;
+    line-height: 1.45;
+}
+.kr-note,
+.kr-chapter {
+    border-top: 1px solid #ffffff13 !important;
+}
+.kr-panel .kr-chapter {
+    justify-content: space-between;
+}
+.kr-panel .kr-note {
+    flex-direction: column;
+    align-items: stretch;
+}
+.kr-panel small {
+    color: var(--kr-accent);
+    font-size: 12px;
+}
+.kr-panel q {
+    font-family: Georgia, serif;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.kr-panel p {
+    color: #c7c4be;
+    margin: 8px 0;
+}
+.kr-note span {
+    white-space: pre-wrap;
+}
+@media (max-width: 570px) {
+    .kr-top,
+    .kr-foot {
+        gap: 0;
+        padding-inline: 6px;
+    }
+    .kr-title {
+        margin: 0 6px;
+    }
+    .kr-top strong {
+        font-size: 13px;
+    }
+    .kr-foot input {
+        flex: 1;
+    }
+    .kr-selection {
+        gap: 0;
+    }
+}
+@media (max-width: 350px) {
+    .kr-title span svg {
+        display: none;
+    }
+    .kr-title {
+        margin-inline: 0;
+    }
+}
