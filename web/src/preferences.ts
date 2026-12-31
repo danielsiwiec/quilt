@@ -12,8 +12,10 @@ export function preference(key: string) {
 export function remember(key: string, value: string) {
   try {
     localStorage.setItem('reader.' + key, value)
+    return true
   } catch {
     // Preferences are optional when storage is restricted.
+    return false
   }
 }
 

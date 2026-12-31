@@ -25,6 +25,8 @@ import {
 } from './preferences'
 import type { useLibrary } from './library'
 import type { DisplayControl, Display } from './display'
+import type { HomeLayout } from './home'
+import { HomeShelves } from './settings/HomeShelves'
 import { Choices, Row, Switch } from './settings/shared'
 import { AccessKeys } from './settings/AccessKeys'
 import { Goodreads } from './settings/Goodreads'
@@ -34,10 +36,11 @@ import './settings/settings.css'
 type Props = DisplayControl & {
     store: ReturnType<typeof useLibrary>
     section: string
+    home: HomeLayout
     go: (view: string) => void
 }
 
-export default function Settings({ section, go, store, display, change }: Props) {
+export default function Settings({ section, go, store, home, display, change }: Props) {
     const offline = store.status === 'offline'
     const items = store.data?.items || []
     const selected = pages.find((p) => p[0] === section)
@@ -81,6 +84,7 @@ export default function Settings({ section, go, store, display, change }: Props)
                     <h2>{title}</h2>
                     {active === 'reader' && <ReaderSettings />}
                     {active === 'appearance' && <Appearance {...controls} />}
+                    {active === 'home' && <HomeShelves {...home} />}
                     {active === 'offline' && <Offline store={store} go={go} />}
                     {active === 'library' && <Library store={store} />}
                     {active === 'opds' && <ReaderSetup manage={() => go('settings/api-keys')} />}

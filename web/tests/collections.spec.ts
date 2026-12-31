@@ -82,6 +82,186 @@ async function setup(page: Page, reply = 'accepted') {
   return sent
 }
 
+const homeTitles = [
+  'Continue reading',
+  'Want to read',
+  'Latest magazines',
+  'Book series',
+  'Recently added',
+  'Best rated',
+  'Comics',
+  'Fiction',
+  'Fantasy',
+  'Humor',
+  'History',
+]
+
+async function homeLibrary(page: Page) {
+  await setup(page)
+  const catalog = {
+    items: [
+      ...books,
+      title('reading', 'In progress', {
+        genres: ['History', 'Mystery'],
+        rating: 84,
+        state: { wanted: true, progress: { page: 5, fraction: 0.3, updated: 5 } },
+      }),
+    ],
+    genres: ['Fiction', 'Fantasy', 'Humor', 'History', 'Mystery'],
+    notes: [],
+  }
+  await page.route('**/api/library', (route) => route.fulfill({ json: catalog }))
+  return catalog
+}
+
+test('Home shelves move by arrow or keyboard, survive reload and reset on a phone', async ({ page }) => {
+  await homeLibrary(page)
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/')
+  const headings = page.locator('.shelf h2')
+  const order = page.locator('.home-order strong')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await expect(headings).toHaveText(homeTitles)
+  await button('Settings').click()
+  const open = page.locator('.setting-nav').getByRole('button', { name: /^Home shelves/ })
+  await open.click()
+  await expect(page).toHaveURL(/#settings\/home$/)
+  await expect(page).toHaveTitle('Home shelves · Quilt')
+  await expect(order).toHaveText(homeTitles)
+  await expect(button('Move Continue reading up')).toBeDisabled()
+  await expect(button('Move History down')).toBeDisabled()
+  await expect(button('Reset order')).toBeDisabled()
+  await button('Move Continue reading down').click()
+  await expect(button('Move Continue reading down')).toBeFocused()
+  await page.keyboard.press('Enter')
+  const moved = [homeTitles[1], homeTitles[2], homeTitles[0], ...homeTitles.slice(3)]
+  await expect(order).toHaveText(moved)
+  await expect(page.getByRole('status')).toContainText('Continue reading moved to position 3 of 11')
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+  await button('Quilt home').click()
+  await expect(headings).toHaveText(moved)
+  await page.reload()
+  await expect(headings).toHaveText(moved)
+  await button('View all Latest magazines').click()
+  await expect(page).toHaveURL(/#magazine$/)
+  await page.goto('/#settings/home')
+  await expect(order).toHaveText(moved)
+  await button('Reset order').click()
+  await expect(order).toHaveText(homeTitles)
+  await button('Quilt home').click()
+  await page.reload()
+  await expect(headings).toHaveText(homeTitles)
+})
+
+test('dragging a genre moves only that shelf and follows its name through catalog changes', async ({
+  page,
+}) => {
+  const catalog = await homeLibrary(page)
+  await page.setViewportSize({ width: 820, height: 1180 })
+  await page.goto('/#settings/home')
+  const grips = page.locator('.shelf-grip')
+  const labels = page.locator('.home-order strong')
+  await expect(labels).toHaveText(homeTitles)
+  await grips.nth(8).hover()
+  await page.mouse.down()
+  await grips.first().hover()
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  await expect(labels).toHaveText(homeTitles)
+  await grips.nth(8).dragTo(grips.first())
+  const moved = ['Fantasy', ...homeTitles.filter((name) => name !== 'Fantasy')]
+  await expect(labels).toHaveText(moved)
+  await page.getByRole('button', { name: 'Quilt home' }).click()
+  const headings = page.locator('.shelf h2')
+  await expect(headings).toHaveText(moved)
+  await page.getByRole('button', { name: 'View all Fantasy' }).click()
+  await expect(page).toHaveURL(/#genre\?filter=Fantasy$/)
+  await expect(page.locator('main h1')).toContainText('Fantasy')
+  catalog.genres = ['Mystery', 'Fantasy', 'History', 'Fiction', 'Humor']
+  await page.goto('/#home')
+  await page.reload()
+  await expect(headings).toHaveText([...moved.filter((name) => name !== 'Humor'), 'Mystery'])
+  catalog.genres = ['Mystery', 'Fantasy', 'Humor', 'Fiction', 'History']
+  await page.reload()
+  await expect(headings).toHaveText([...moved.slice(0, -1), 'Mystery'])
+})
+
+test('Home ignores invalid preferences and keeps slots for empty shelves', async ({ page }) => {
+  const catalog = await homeLibrary(page)
+  const reading = catalog.items.pop()!
+  await page.goto('/#settings/home')
+  const headings = page.locator('.shelf h2')
+  const labels = page.locator('.home-order strong')
+  await expect(labels).toHaveCount(10)
+  await expect(page.locator('.home-order li').first()).toContainText('Empty')
+  await page.getByRole('button', { name: 'Move Continue reading down' }).click()
+  await page.getByRole('button', { name: 'Quilt home' }).click()
+  await expect(headings).toHaveText([
+    'Latest magazines',
+    'Book series',
+    'Recently added',
+    'Comics',
+    'Fiction',
+    'Fantasy',
+    'Humor',
+  ])
+  catalog.items.push(reading)
+  await page.reload()
+  await expect(headings).toHaveText([homeTitles[1], homeTitles[0], ...homeTitles.slice(2)])
+  await page.evaluate(() =>
+    localStorage.setItem('reader.homeOrder', '["comic","comic",null,42,"removed","genre:Old"]'),
+  )
+  await page.reload()
+  await expect(headings).toHaveText(['Comics', ...homeTitles.filter((name) => name !== 'Comics')])
+  await page.evaluate(() => localStorage.setItem('reader.homeOrder', 'invalid'))
+  await page.reload()
+  await expect(headings).toHaveText(homeTitles)
+})
+
+test('a blocked storage write keeps the current layout and warns that it is temporary', async ({
+  page,
+}) => {
+  await homeLibrary(page)
+  await page.addInitScript(() => {
+    const original = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'reader.homeOrder') throw new DOMException('Storage full', 'QuotaExceededError')
+      original.call(this, key, value)
+    }
+  })
+  await page.goto('/#settings/home')
+  await page.getByRole('button', { name: 'Move Want to read up' }).click()
+  await expect(page.getByRole('alert')).toContainText('This order lasts until you reload')
+  await page.getByRole('button', { name: 'Quilt home' }).click()
+  await expect(page.locator('.shelf h2').first()).toHaveText('Want to read')
+  await page.reload()
+  await expect(page.locator('.shelf h2')).toHaveText(homeTitles)
+})
+
+test('back navigation restores the horizontal position to the correct shelf after reordering', async ({
+  page,
+}) => {
+  await homeLibrary(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const fiction = page.locator('.strip[data-shelf="genre:Fiction"]')
+  const fantasy = page.locator('.strip[data-shelf="genre:Fantasy"]')
+  await fiction.evaluate((row) => (row.scrollLeft = row.scrollWidth))
+  const left = () => fiction.evaluate((row) => row.scrollLeft)
+  await expect.poll(left).toBeGreaterThan(100)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page
+    .locator('.setting-nav')
+    .getByRole('button', { name: /^Home shelves/ })
+    .click()
+  await page.getByRole('button', { name: 'Move Fantasy up' }).click()
+  await page.goBack()
+  await page.goBack()
+  await expect(page.locator('.shelf h2').nth(7)).toHaveText('Fantasy')
+  await expect.poll(left).toBeGreaterThan(100)
+  await expect.poll(() => fantasy.evaluate((row) => row.scrollLeft)).toBe(0)
+})
+
 test('series group by kind, use actual covers in order, and keep search and single books independent', async ({
   page,
 }) => {

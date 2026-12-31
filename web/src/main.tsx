@@ -46,6 +46,7 @@ import { defaultOrder, finished, match, names, normalize, orders, reading, type 
 import { Details, Dialog, Highlight } from './Details'
 import { settingName } from './settings/pages'
 import { useDisplay } from './display'
+import { useHomeShelves, type HomeShelf } from './home'
 import { Updates } from './Updates'
 import { SendDialog } from './Email'
 import { ReadingDesk, Shelf, SeriesTile, Tile, type Actions } from './Shelves'
@@ -96,7 +97,7 @@ interface ShelfPosition {
     order?: Order
     limit: number
     top: number
-    strips: number[]
+    strips: Record<string, number>
 }
 function shelfRows() {
     return Array.from(document.querySelectorAll<HTMLElement>('main .shelf .strip'))
@@ -237,7 +238,11 @@ function App() {
         for (const item of items) for (const g of item.genres) genres.set(g, (genres.get(g) || 0) + 1)
         return { shelves, genres }
     }, [items, filter, kind, current])
-    const popular = (data?.genres || []).filter((g) => genres.has(g))
+    const popular = useMemo(
+        () => [...new Set(data?.genres)].filter((g) => genres.has(g)),
+        [data?.genres, genres],
+    )
+    const home = useHomeShelves(shelves, popular)
     const issues = page === 'volumes' && current?.kind !== 'book'
     const selectedOrder =
         order ||
@@ -319,8 +324,8 @@ function App() {
                 saved.limit !== limit
             )
                 return
-            shelfRows().forEach((row, i) => {
-                row.scrollLeft = saved.strips[i] || 0
+            shelfRows().forEach((row) => {
+                row.scrollLeft = saved.strips[row.dataset.shelf || ''] || 0
             })
             window.scrollTo(0, saved.top)
             restoring.current = undefined
@@ -378,7 +383,7 @@ function App() {
             format,
             limit,
             top: window.scrollY,
-            strips: shelfRows().map((row) => row.scrollLeft),
+            strips: Object.fromEntries(shelfRows().map((row) => [row.dataset.shelf, row.scrollLeft])),
         }
         history.replaceState({ ...history.state, shelf }, '')
         if (view === 'settings' && !section && next.startsWith('settings/')) parent = 'settings'
@@ -443,30 +448,52 @@ function App() {
         const choices = unread.length ? unread : pool
         if (choices.length) actions.open(choices[Math.floor(Math.random() * choices.length)])
     }
-    function rail(key: string, books: Item[], label = names[key], genre?: string) {
-        return books.length ? (
-            <Shelf key={genre || key} click={() => go(key, genre)} label={label}>
+    function homeShelf(shelf: HomeShelf, index: number) {
+        const { id, label, view } = shelf
+        if (view === 'reading')
+            return (
+                <ReadingDesk
+                    key={id}
+                    label={label}
+                    priority={index === 0}
+                    books={shelves.reading}
+                    actions={actions}
+                    viewAll={() => go('reading')}
+                />
+            )
+        if (view === 'book' || view === 'magazine' || view === 'comic') {
+            const order = view === 'book' ? 'Last read' : 'Recently added'
+            const entries = grouped(
+                shelves[view].filter((b) => b.series).sort(orders[order]),
+                series,
+                order,
+            )
+            return (
+                <Shelf
+                    key={id}
+                    shelf={shelf}
+                    click={() => (view === 'book' ? go('series', undefined, view) : go(view))}
+                >
+                    {entries
+                        .slice(0, 18)
+                        .map(
+                            (s) =>
+                                'members' in s && <SeriesTile key={s.key} group={s} open={openSeries} />,
+                        )}
+                </Shelf>
+            )
+        }
+        const genre = view === 'genre' ? label : undefined
+        const books = genre
+            ? items.filter((b) => b.genres.includes(genre)).sort(orders['Best rated'])
+            : shelves[view]
+        return (
+            <Shelf key={id} shelf={shelf} click={() => go(view, genre)}>
                 {books.slice(0, 18).map((b) => (
                     <Tile key={b.id} book={b} actions={actions} />
                 ))}
             </Shelf>
-        ) : null
-    }
-    function seriesShelf(kind: Item['kind'], label: string) {
-        const order = kind === 'book' ? 'Last read' : 'Recently added'
-        const entries = grouped(shelves[kind].filter((b) => b.series).sort(orders[order]), series, order)
-        return entries.length ? (
-            <Shelf
-                label={label}
-                click={() => (kind === 'book' ? go('series', undefined, kind) : go(kind))}
-            >
-                {entries
-                    .slice(0, 18)
-                    .map(
-                        (s) => 'members' in s && <SeriesTile key={s.key} group={s} open={openSeries} />,
-                    )}
-            </Shelf>
-        ) : null
+        )
     }
     const counts: Record<string, number> = { book: 0, magazine: 0, comic: 0, series: series.size }
     for (const group of series.values()) counts[group.kind]++
@@ -798,7 +825,7 @@ function App() {
                         </div>
                     }
                 >
-                    <Settings section={section} store={store} go={go} {...controls} />
+                    <Settings section={section} store={store} go={go} home={home} {...controls} />
                 </Suspense>
             )
         if (!items.length)
@@ -813,27 +840,7 @@ function App() {
             return (
                 <>
                     <h1 className="visually-hidden">Home</h1>
-                    <ReadingDesk
-                        books={shelves.reading}
-                        actions={actions}
-                        viewAll={() => go('reading')}
-                    />
-                    {rail('wanted', shelves.wanted)}
-                    {seriesShelf('magazine', 'Latest magazines')}
-                    {seriesShelf('book', 'Book series')}
-                    {rail('recent', shelves.recent)}
-                    {rail('best', shelves.best)}
-                    {seriesShelf('comic', 'Comics')}
-                    {popular
-                        .slice(0, 4)
-                        .map((g) =>
-                            rail(
-                                'genre',
-                                items.filter((b) => b.genres.includes(g)).sort(orders['Best rated']),
-                                g,
-                                g,
-                            ),
-                        )}
+                    {home.rows.filter((row) => !row.empty).map(homeShelf)}
                 </>
             )
         if (page === 'notes') return highlights()

@@ -127,6 +127,94 @@
     font-size: 13px;
     max-width: 74ch;
 }
+.order-hint {
+    font-size: 14px;
+    color: var(--sub);
+    margin-top: -10px;
+}
+.home-order {
+    list-style: none;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin: 16px 0 6px;
+    padding: 2px 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.home-order li {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 3px clamp(6px, 1vw, 14px);
+    scroll-margin-block: 6px;
+}
+.home-order li + li {
+    box-shadow: inset 0 1px var(--border);
+}
+.home-order:has(.lifted) li:not(.lifted) {
+    transition: transform 130ms ease;
+}
+.home-order li.lifted {
+    position: relative;
+    z-index: 1;
+    background: var(--raised);
+    border-radius: 12px;
+    box-shadow:
+        0 6px 18px var(--shadow),
+        0 0 0 1px var(--accent);
+}
+.home-order .icon,
+.shelf-grip {
+    width: 44px;
+    height: 44px;
+    color: var(--sub);
+}
+.home-order .icon:disabled {
+    opacity: 0.25;
+}
+.shelf-grip {
+    display: grid;
+    place-items: center;
+    flex: none;
+    color: var(--muted);
+    cursor: grab;
+    touch-action: none;
+    -webkit-touch-callout: none;
+}
+.shelf-grip:hover,
+.lifted .shelf-grip,
+.home-order .icon:active:not(:disabled) {
+    color: var(--accent);
+}
+.lifted .shelf-grip {
+    cursor: grabbing;
+}
+.order-label {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 3px;
+    line-height: 1.35;
+}
+.order-label strong {
+    font-weight: 590;
+}
+.order-label small {
+    display: inline-block;
+    color: var(--sub);
+    background: var(--field);
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 11px;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+.order-footer .text-link {
+    min-height: 44px;
+    gap: 6px;
+    white-space: nowrap;
+    margin-right: 4px;
+}
 .setting-card .text-link {
     font-size: inherit;
     gap: 2px;

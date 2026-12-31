@@ -3,6 +3,7 @@ import {
     BookOpenText,
     BookMarked,
     CircleArrowDown,
+    House,
     KeyRound,
     LibraryBig,
     Mail,
@@ -18,6 +19,7 @@ export const areas: {
         pages: [
             ['reader', 'Reader', BookOpenText, 'EPUB typography, page colors and controls'],
             ['appearance', 'Appearance', Palette, 'App theme, cover sizes and ratings'],
+            ['home', 'Home shelves', House, 'Reorder the rows on Home'],
             ['offline', 'Offline reading', CircleArrowDown, 'Downloads and device storage'],
         ],
     },

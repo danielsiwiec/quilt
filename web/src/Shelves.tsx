@@ -13,6 +13,7 @@ import {
     Star,
 } from 'lucide-react'
 import { coverURL } from './library'
+import type { HomeShelf } from './home'
 import { byline, finished, pct, reading, title } from './books'
 import type { Item } from './types'
 import { seriesCount, type Series } from './series'
@@ -207,10 +208,14 @@ function Landscape() {
 }
 
 export function ReadingDesk({
+    label,
+    priority,
     books,
     actions,
     viewAll,
 }: {
+    label: string
+    priority: boolean
     books: Item[]
     actions: Actions
     viewAll: () => void
@@ -221,7 +226,7 @@ export function ReadingDesk({
     return (
         <section className="shelf reading-desk">
             <div className="shelf-heading">
-                <h2>Continue reading</h2>
+                <h2>{label}</h2>
                 <button
                     className="see-all"
                     aria-label={'View all ' + books.length + ' titles in progress'}
@@ -239,7 +244,7 @@ export function ReadingDesk({
                             aria-label={'Open details for ' + b.title}
                             onClick={() => actions.open(b)}
                         >
-                            <Cover book={b} priority />
+                            <Cover book={b} priority={priority} />
                         </button>
                     </div>
                     <div className="resume-copy">
@@ -336,11 +341,11 @@ export function ReadingDesk({
 }
 
 export function Shelf({
-    label,
+    shelf: { id, label },
     click,
     children,
 }: {
-    label: string
+    shelf: HomeShelf
     click: () => void
     children: ReactNode
 }) {
@@ -389,7 +394,7 @@ export function Shelf({
                     )}
                 </div>
             </div>
-            <div ref={row} onScroll={check} className="strip">
+            <div ref={row} onScroll={check} className="strip" data-shelf={id}>
                 {children}
             </div>
         </section>

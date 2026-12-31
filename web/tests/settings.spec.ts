@@ -18,7 +18,7 @@ test('Quilt has deep settings routes, compact shelves and independent library an
   await expect(page.locator('.top .brand')).toHaveText('Quilt')
   await button(page, 'Settings').click()
   const menu = page.getByRole('navigation', { name: 'Settings' })
-  await expect(menu.getByRole('button')).toHaveCount(9)
+  await expect(menu.getByRole('button')).toHaveCount(10)
   await menu.getByRole('button', { name: /^Appearance/ }).click()
   await expect(page).toHaveURL(/#settings\/appearance$/)
   await expect(page).toHaveTitle('Appearance · Quilt')

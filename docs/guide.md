@@ -32,6 +32,7 @@ Use the gear in the header. On a phone, tap a section to open its page. On large
 | --- | --- |
 | `/#settings/reader` | Preview EPUB colors, font, size and line spacing. Choose whole page or fit width for fixed pages, and set immersive mode at launch. The reader shares these preferences. |
 | `/#settings/appearance` | Choose paper, dark or system colors for the library, cover size, rating visibility and the preferred score. A missing Hardcover or Goodreads rating falls back to the original library rating. |
+| `/#settings/home` | Drag a handle or use the arrows to move any Home shelf, including Continue reading and individual genres. Empty shelves keep their place until they have titles. **Reset order** restores the default layout. |
 | `/#settings/offline` | Check the size of saved titles, inspect browser storage and open Saved offline. |
 | `/#settings/library` | See counts by format family, check for unreadable EPUBs and request an extra scan. |
 | `/#settings/recipients` | Manage recipients, hide and restore file-configured destinations, set a device default and check recent deliveries. |
@@ -40,7 +41,7 @@ Use the gear in the header. On a phone, tap a section to open its page. On large
 | `/#settings/opds` | Follow the setup guide for the OPDS catalog and KOReader progress sync. **Manage reader keys** opens API keys. |
 | `/#settings/api-keys` | Connect and disconnect readers, review imported Kavita keys, and issue or revoke personal access keys for the versioned API. |
 
-Reading preferences, appearance, link visibility, the last Goodreads profile number, offline copies and the default recipient live in that browser or installed app. Catalog edits, recipient records, hidden addresses, reader links, API keys, metadata imports and Hardcover sharing preferences apply across devices.
+Reading preferences, appearance, Home shelf order, link visibility, the last Goodreads profile number, offline copies and the default recipient live in that browser or installed app. Catalog edits, recipient records, hidden addresses, reader links, API keys, metadata imports and Hardcover sharing preferences apply across devices.
 
 ### Book metadata
 
